@@ -1,0 +1,9 @@
+{
+  // Bars: static assets only, served from dist/ (./build.sh deploy)
+  "name": "bars",
+  "compatibility_date": "2025-10-01",
+  "assets": { "directory": "dist" },
+  // bars.rennko.tech/* is more specific than Rennko Cloud's *.rennko.tech/* route, so this host stays here
+  "routes": [{ "pattern": "bars.rennko.tech", "custom_domain": true }, { "pattern": "bars.rennko.tech/*", "zone_name": "rennko.tech" }],
+  "workers_dev": true
+}

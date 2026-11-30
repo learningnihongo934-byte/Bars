@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bars</title>
+<meta name="description" content="Rap into your mic and Bars builds the beat around your flow. Beatbox drums, hum 808s, write lyrics, export stems. Free, in your browser.">
+<meta property="og:title" content="Bars">
+<meta property="og:description" content="Rap first. The beat follows.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="26" height="26">
+    <span class="logo">Bars</span>
+    <input id="name" class="name" spellcheck="false" aria-label="Song name">
+  </div>
+  <div class="transport">
+    <button id="home" class="btn sq" title="Back to start">
+      <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 2h2v12H3zM13 2v12L6 8z" fill="currentColor"/></svg>
+    </button>
+    <button id="play" class="btn sq" title="Play / stop (Space)">
+      <svg class="i-play" viewBox="0 0 16 16" width="14" height="14"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>
+      <svg class="i-stop" viewBox="0 0 16 16" width="14" height="14"><path d="M3 3h10v10H3z" fill="currentColor"/></svg>
+    </button>
+    <button id="rec" class="btn recbtn" title="Record over the beat (R)"><span class="dot"></span>Record</button>
+    <button id="loop" class="btn tog" aria-pressed="true" title="Loop the song">Loop</button>
+    <div class="lcd" title="Position · tempo">
+      <span id="pos">1.1</span>
+      <span class="div"></span>
+      <input id="bpm" type="number" min="60" max="200" step="0.1" aria-label="Tempo">
+      <span class="u">bpm</span>
+    </div>
+    <canvas id="meter" width="60" height="10" title="Output level"></canvas>
+  </div>
+  <div class="right">
+    <button id="newsong" class="btn ghost">New song</button>
+    <div class="menuwrap">
+      <button id="export" class="btn dark">Export</button>
+      <div id="exportmenu" class="menu" hidden>
+        <button data-x="mix">Full song <small>.wav</small></button>
+        <button data-x="stems">Stems <small>.zip of .wav</small></button>
+        <button data-x="beat">Beat only <small>.wav</small></button>
+        <button data-x="lyrics">Lyrics <small>.txt</small></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="recbar" class="recbar" hidden>
+  <span class="dot"></span>
+  <span id="rectext"></span>
+  <canvas id="reclvl" width="120" height="8"></canvas>
+  <span id="rectime" class="mono">0:00</span>
+  <button id="recstop" class="btn dark">Stop</button>
+</div>
+
+<main>
+  <section class="panel song">
+    <div class="head">
+      <h2>Song</h2>
+      <div class="tools">
+        <span id="flowinfo" class="muted"></span>
+        <div class="grp" title="Fix the grid if the tempo or downbeat came out wrong">
+          <button class="btn sm" data-g="half" title="Half tempo">×½</button>
+          <button class="btn sm" data-g="double" title="Double tempo">×2</button>
+          <button class="btn sm" data-g="left" title="Vocals earlier by a 16th (Shift: a beat)">←</button>
+          <button class="btn sm" data-g="right" title="Vocals later by a 16th (Shift: a beat)">→</button>
+        </div>
+      </div>
+    </div>
+    <div id="start" class="start">
+      <button class="card" data-start="rap">
+        <b>Rap first</b>
+        <span>Spit your verse with no beat. Bars finds your tempo and builds a beat that hits where your words hit.</span>
+        <em>Start rapping</em>
+      </button>
+      <button class="card" data-start="beat">
+        <b>Beat first</b>
+        <span>Pick a style below, press play, and record over it when it feels right.</span>
+        <em>Play the beat</em>
+      </button>
+      <button class="card" data-start="beatbox">
+        <b>Beatbox it</b>
+        <span>Beatbox a groove. Your kicks, snares and hats become the drums.</span>
+        <em>Start beatboxing</em>
+      </button>
+      <p class="hint">Use headphones when you record over a beat, so the mic only hears you.</p>
+    </div>
+    <div class="tlwrap" id="tlwrap">
+      <canvas id="tl"></canvas>
+      <canvas id="tlp"></canvas>
+    </div>
+    <div id="takes" class="takes"></div>
+  </section>
+
+  <section class="panel beat">
+    <div class="head">
+      <h2>Beat</h2>
+      <div id="styles" class="seg" role="radiogroup" aria-label="Style"></div>
+      <select id="key" aria-label="Key"></select>
+    </div>
+    <div class="gridwrap"><div id="grid" class="grid"></div></div>
+    <div class="gridfoot">
+      <div class="seg small" id="pages">
+        <button data-p="0" aria-pressed="true">Bars 1–2</button>
+        <button data-p="1">Bars 3–4</button>
+      </div>
+      <span class="muted">Click to add or remove. Shift-click: softer hit, or an 808 slide. Alt-click a hat: roll.</span>
+    </div>
+    <div class="ctrls">
+      <div class="knobs">
+        <label>Lock to flow <input type="range" data-k="lock" min="0" max="1" step="0.01"><output></output></label>
+        <label>Swing <input type="range" data-k="swing" min="0" max="0.33" step="0.01"><output></output></label>
+        <label>Hats <input type="range" data-k="density" min="0" max="1" step="0.01"><output></output></label>
+        <label>Brightness <input type="range" data-k="bright" min="0" max="1" step="0.01"><output></output></label>
+        <label>808 drive <input type="range" data-k="drive" min="0" max="1" step="0.01"><output></output></label>
+      </div>
+      <div class="actions">
+        <div class="row">
+          <span class="lbl">New</span>
+          <button class="btn" data-roll="all">Whole beat</button>
+          <button class="btn" data-roll="drums">Drums</button>
+          <button class="btn" data-roll="bass">808</button>
+          <button class="btn" data-roll="chords">Chords</button>
+          <button class="btn" data-roll="melody">Lead</button>
+        </div>
+        <div class="row">
+          <span class="lbl">Use your voice</span>
+          <button class="btn" data-voice="beatbox">Beatbox drums</button>
+          <button class="btn" data-voice="bass">Hum the 808</button>
+          <button class="btn" data-voice="melody">Hum the lead</button>
+        </div>
+        <label class="check"><input type="checkbox" id="arrange"> Arrange: intro, fills every 8 bars, ending</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mix">
+    <div class="head"><h2>Mix</h2></div>
+    <div class="knobs">
+      <label>Beat <input type="range" data-m="beat" min="0" max="1.4" step="0.01"><output></output></label>
+      <label>Vocals <input type="range" data-m="vox" min="0" max="1.6" step="0.01"><output></output></label>
+      <label>Reverb + delay <input type="range" data-m="fx" min="0" max="1" step="0.01"><output></output></label>
+      <label title="If your takes land late, raise this">Recording offset <input type="range" id="latency" min="-150" max="150" step="1"><output></output></label>
+    </div>
+  </section>
+
+  <aside class="panel pad">
+    <div class="head"><h2>Lyrics</h2><span class="muted">one line = one bar</span></div>
+    <div class="note">
+      <div class="gut" id="gut"></div>
+      <textarea id="lyrics" spellcheck="false" wrap="off" placeholder="Write your bars here.&#10;The number is the syllable count.&#10;Lines that rhyme get the same colour."></textarea>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">Bars runs entirely in your browser. Your voice never leaves this device. Made by Virat Reddy Kaukuntla.</footer>
+
+<div id="busy" class="busy" hidden><div class="box"><span class="spin"></span><span id="busytext">Working…</span></div></div>
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
